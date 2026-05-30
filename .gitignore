@@ -1,0 +1,8 @@
+*
+!main
+!main/*
+!CMakeLists.txt
+!partitions.csv
+!sdkconfig.defaults
+!README.md
+!.gitignore

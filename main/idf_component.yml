@@ -1,0 +1,23 @@
+version: 0.1.0
+dependencies:
+  espressif/iot_eth:
+    version: ^1.0.0
+  espressif/cjson:
+    version: ^1.7.19~2
+  esp-idf-lib/esp_idf_lib_helpers:
+    version: ^1.4.0
+  espressif/ds18b20:
+    version: ^0.3.0
+  espressif/onewire_bus:
+    version: ^1.1.0
+  zorxx/neopixel:
+    version: ^1.0.10
+  espressif/esp32-camera:
+    version: ^2.1.6
+  espressif/i2c_bus:
+    version: ^1.5.1
+  espressif/usb: '*'
+  usb_host_uvc: "^2.2.0"
+  idf:
+    version: '>=4.1.0'
+

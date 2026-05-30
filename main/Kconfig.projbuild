@@ -1,0 +1,248 @@
+menu "ESP32 Mower Config options"
+    menu "Pin definition"
+            config ONEWIRE_GPIO_NUM
+            int "OneWire Pin"
+            range 0 99
+            default 1
+            help
+                Pin for OneWire Bus
+            config LED_GPIO_NUM
+            int "GPIO LED Pin"
+            range 0 99
+            default 2
+            help
+                Pin for onboard LED.
+            config LED_RGB_NUM
+            int "RGB LED Pin"
+            range 0 99
+            default 48
+            help
+                Pin for onboard LED.
+            config NMEA_PARSER_UART_RXD
+            int "NMEA GPS->ESP32 RXD pin number"
+            range 0 99
+            default 47
+            help
+                Pin for SIM7670 GPS (NMEA) to ESP32 Communication.
+        config NMEA_PARSER_UART_TXD
+            int "NMEA GPS<-ESP32 TXD pin number"
+            range 0 99
+            default 21
+            help
+                Pin for ESP32 to SIM7670 GPS (NMEA)  Communication.
+    endmenu
+        menu "NMEA Settings"
+        comment "All NMEA specific settings"
+        
+        config NMEA_PARSER_RING_BUFFER_SIZE
+            int "NMEA Parser Ring Buffer Size"
+            range 0 2048
+            default 1024
+            help
+                Size of the ring buffer used for NMEA Rx channel.
+
+        config NMEA_PARSER_TASK_STACK_SIZE
+            int "NMEA Parser Task Stack Size"
+            range 0 4096
+            default 3072
+            help
+                Stack size of NMEA Parser task.
+
+        config NMEA_PARSER_TASK_PRIORITY
+            int "NMEA Parser Task Priority"
+            range 0 24
+            default 2
+            help
+                Priority of NMEA Parser task.
+
+        menu "NMEA Statement Settings"
+            comment "At least one statement must be selected"
+            config NMEA_STATEMENT_GGA
+                bool "GGA Statement"
+                default y
+                help
+                    Enabling this option will parse the following parameter from GGA statement:
+
+                    - Latitude, Longitude, Altitude;
+                    - Number of satellites in use, fix status (no fix, GPS, DGPS), UTC time;
+
+            config NMEA_STATEMENT_GSA
+                bool "GSA Statement"
+                default y
+                help
+                    Enabling this option will parse the following parameter from GSA statement:
+
+                    - Position/Vertical/Horizontal dilution of precision;
+                    - Fix mode (no fix, 2D, 3D fix);
+                    - IDs of satellites in use;
+
+            config NMEA_STATEMENT_GSV
+                bool "GSV Statement"
+                default y
+                help
+                    Enabling this option will parse the following parameter from GSV statement:
+
+                    - Number of satellites in view;
+                    - Optional details of each satellite in view;
+
+            config NMEA_STATEMENT_RMC
+                bool "RMC Statement"
+                default y
+                help
+                    Enabling this option will parse the following parameter from RMC statement:
+
+                    - Validity of GPS signal;
+                    - Ground speed (knots) and course over ground (degrees);
+                    - Magnetic variation;
+                    - UTC date;
+
+            config NMEA_STATEMENT_GLL
+                bool "GLL Statement"
+                default y
+                help
+                    Enabling this option will parse the following parameter from GLL statement:
+
+                    - Latitude, Longitude;
+                    - UTC time;
+
+            config NMEA_STATEMENT_VTG
+                bool "VTG Statement"
+                default y
+                help
+                    Enabling this option will parse the following parameter from VTG statement:
+
+                    - Ground speed (knots, km/h) and course over ground (degrees);
+                    - Magnetic variation;
+
+        endmenu
+    endmenu
+    menu "Wifi"
+        config WIFI_SSID
+            string "SSID"
+            default "ssid"
+            help
+                Wifi SSID to connect to
+        config WIFI_PASSWORD
+            string "Pass"
+            default "password"
+            help
+                Wifi Password
+    endmenu
+    menu "Default Bootup Config Settings"
+        comment "All Default System Settings"
+            config TRACCAR_URL
+                string "URL to Traccar Server"
+                default "http://somewhere:5055/?"
+                help
+                    Include http://, port and the trailing /? 
+            choice SYSCONFIG_LOGLEVEL
+                prompt "UDP Loglevel"
+                default LOG_DEBUG
+                config LOG_NONE
+                    bool "None"
+                config LOG_ERROR
+                    bool "Error"
+                config LOG_WARN
+                    bool "Warn"
+                config LOG_INFO
+                    bool "Info"
+                config LOG_DEBUG
+                    bool "Debug"
+                help
+                    Default UDP Loglevel to send. From None to Debug
+            endchoice
+            config SYSCONFIG_LOGLEVEL
+                int
+                default 4 if LOG_DEBUG
+                default 3 if LOG_INFO
+                default 2 if LOG_WARN
+                default 1 if LOG_ERROR
+                default 0 if LOG_NONE  
+            config SYSCONFIG_LOGIP
+                string "UDP Log Destination IP"
+                default "192.168.0.1"
+                help
+                    Destination IP for UDP Logging.
+                    Hint: NO HOST. Just IP.
+            config SYSCONFIG_LOGPORT
+                int "UDP Log Destination Port"
+                range 1 65535
+                default 12346
+                help
+                    Destination Port for the UDP Logging.
+            config SYSCONFIG_RGB
+                bool "enable RGB-LED"
+                default y
+                help
+                    Enable RGB-LED on Boot. Just floats through color wheel.
+                    Runtime-Enabled in Firmware Update Task.
+            config SYSCONFIG_UPDATEINT
+                int "Config Update Interval (ms)"
+                range 10000 99999999
+                default 30000
+                help
+                    Config/Stats exchange interval with Server. Value in miliseconds.
+            config SYSCONFIG_DS18B20
+                bool "enable DS18B20"
+                default n
+                help
+                    Enable DS18B20 temperature sensor on Boot.
+            config SYSCONFIG_DS18B20_INT
+                int "DS18B20 Update Interval (ms)"
+                range 10000 99999999
+                default 10000
+                help
+                    Query interval for DS18B20 sensors. Value in miliseconds.
+            config SYSCONFIG_GPS
+                bool "enable GPS"
+                default n
+                help
+                    Enable GPS on Boot (not recommended)
+            config SYSCONFIG_CAM
+                bool "enable Camera"
+                default n
+                help
+                    Enable Camera on Boot (not recommended)
+            config SYSCONFIG_CAM_INT
+                int "Cam Send Interval (ms)"
+                range 10000 99999999
+                default 60000
+                help
+                    Camera interval to send Images to Server. Value in miliseconds.
+            config SYSCONFIG_CAM_QUAL
+                int "Cam JPEG Quality"
+                range 0 63
+                default 40
+                help
+                    Camera JPEG compression quality. Higher value is less quality and less size.
+
+    endmenu
+    menu "OTA update settings"
+        config FIRMWARE_UPG_URL
+            string "Firmware Upgrade URL"
+            default "http://server/firmware.bin"
+            help
+                URL of server which hosts the firmware image.
+
+        config OTA_RECV_TIMEOUT
+            int "OTA Receive Timeout"
+            default 5000
+            help
+                Maximum time for reception
+
+    endmenu
+    menu "Config Refresh Settings"
+        config SYNC_SERVER_URL
+            string "Stats/Config URL"
+            default "http://server/sync.php"
+            help
+                URL of server where the Status is send to and config is received from.
+    endmenu
+    menu "Camera Settings"
+        config UPLOAD_SERVER_URL
+            string "Image upload URL"
+            default "http://server/upload.php"
+            help
+                URL of server where the camera image is uploaded to.
+    endmenu
+endmenu
