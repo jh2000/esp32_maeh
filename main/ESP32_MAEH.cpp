@@ -164,7 +164,7 @@ static esp_netif_t *netif = NULL;
 static esp_event_handler_instance_t ip_event_handler;
 static esp_event_handler_instance_t wifi_event_handler;
 static EventGroupHandle_t s_wifi_event_group = NULL;
-
+int rssi = -127;
 esp_app_desc_t running_app_info;
 char hash_print[HASH_LEN * 2 + 1];
 int ds18b20_device_num = 0;
@@ -1459,8 +1459,13 @@ void JSON_Parse(const cJSON *const root)
             }
             else if (strcmp(string, "cam_interval") == 0)
             {
-                if (current_element->valueint >= 5000 && current_element->valueint <= 600000)
-                { // Zwischen 5 sek und 10 Min
+                if (current_element->valueint == 0 || (current_element->valueint >= 5000 && current_element->valueint <= 600000))
+                { // Entweder 0 oder zwischen 5sek und 10 Min
+                    if (current_element->valueint == 0 && eTaskGetState(Task_cam) == eSuspended)
+                    {
+                        sys_config.caminterval = current_element->valueint;
+                        vTaskResume(Task_cam);
+                    }
                     sys_config.caminterval = current_element->valueint;
                 }
             }
@@ -1699,7 +1704,10 @@ void update_config(const char *TASK_TAG)
         cJSON_AddItemToObject(post_data, "gps_sats", cJSON_CreateNumber(gps->sats_in_use));
         cJSON_AddItemToObject(post_data, "gps_alt", cJSON_CreateNumber(toDouble(gps->altitude, 2)));
         cJSON_AddItemToObject(post_data, "gps_speed", cJSON_CreateNumber(toDouble(gps->speed, 2)));
+        cJSON_AddItemToObject(post_data, "gps_fix", cJSON_CreateNumber(gps->fix));
+        cJSON_AddItemToObject(post_data, "gps_fix_mode", cJSON_CreateNumber(gps->fix_mode));
     }
+    cJSON_AddItemToObject(post_data, "wifi_rssi", cJSON_CreateNumber(rssi));
 
     if (ds18b20_device_num > 0 && sys_config.ds18b20 == 1)
     {
@@ -2013,7 +2021,7 @@ void task_cam(void *pvParameter)
                 esp_camera_deinit();
                 cam_reinit = false;
             }
-            if (camera_capture(TASK_TAG) == ESP_FAIL)
+            if (sys_config.caminterval == 0 || camera_capture(TASK_TAG) == ESP_FAIL)
             {
                 //                vTaskDelete(NULL);
                 //    cam_disable();
@@ -2237,9 +2245,11 @@ void task_main(void *pvParameter)
         localtime_r(&now, &timeinfo);
         strftime(strftime_buf, sizeof(strftime_buf), "%c", &timeinfo);
         vTaskDelay(pdMS_TO_TICKS(1000));
-        if (uptime > 3600 * 8)
+        if (esp_wifi_sta_get_rssi(&rssi) != ESP_OK)
+            rssi = -127;
+        if (uptime > 3600 * 24)
         {
-            UDP_LOG(TAG, LOG_ERROR, "8h reboot");
+            UDP_LOG(TAG, LOG_ERROR, "24h reboot");
             vTaskDelay(pdMS_TO_TICKS(5000));
             esp_restart();
         }
@@ -2299,7 +2309,7 @@ void task_gps(void *)
                 vTaskDelay(pdMS_TO_TICKS(2000));
                 if (gps->valid == 1)
                 {
-                    sprintf(http_buf, "%sid=ESP32_MAEH&lat=%f&lon=%f&speed=%f&valid=%i&fix=%i&sats=%i&accuracy=%f&course=%f&altitude=%f", config.url, gps->latitude, gps->longitude, gps->speed, gps->valid, gps->fix, gps->sats_in_use, gps->dop_p, gps->cog, gps->altitude);
+                    sprintf(http_buf, "%sid=ESP32_MAEH&lat=%f&lon=%f&speed=%f&valid=%i&fix=%i&sats=%i&accuracy=%f&course=%f&altitude=%f&rssi=%i", config.url, gps->latitude, gps->longitude, gps->speed, gps->valid, gps->fix, gps->sats_in_use, gps->dop_p, gps->cog, gps->altitude, rssi);
                     UDP_LOG(TASK_TAG, LOG_INFO, "Buffer: %s", http_buf);
                     esp_http_client_set_url(client, http_buf);
                     int err = esp_http_client_perform(client);
