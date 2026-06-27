@@ -1699,13 +1699,14 @@ void update_config(const char *TASK_TAG)
 
     if (gps != NULL)
     {
-        cJSON_AddItemToObject(post_data, "gps_lat", cJSON_CreateNumber(toDouble(gps->latitude, 5)));
-        cJSON_AddItemToObject(post_data, "gps_lon", cJSON_CreateNumber(toDouble(gps->longitude, 5)));
+        cJSON_AddItemToObject(post_data, "gps_lat", cJSON_CreateNumber(toDouble(gps->latitude, 8)));
+        cJSON_AddItemToObject(post_data, "gps_lon", cJSON_CreateNumber(toDouble(gps->longitude, 8)));
         cJSON_AddItemToObject(post_data, "gps_sats", cJSON_CreateNumber(gps->sats_in_use));
         cJSON_AddItemToObject(post_data, "gps_alt", cJSON_CreateNumber(toDouble(gps->altitude, 2)));
         cJSON_AddItemToObject(post_data, "gps_speed", cJSON_CreateNumber(toDouble(gps->speed, 2)));
         cJSON_AddItemToObject(post_data, "gps_fix", cJSON_CreateNumber(gps->fix));
         cJSON_AddItemToObject(post_data, "gps_fix_mode", cJSON_CreateNumber(gps->fix_mode));
+        cJSON_AddItemToObject(post_data, "gps_dop_p", cJSON_CreateNumber(toDouble(gps->dop_p, 2)));
     }
     cJSON_AddItemToObject(post_data, "wifi_rssi", cJSON_CreateNumber(rssi));
 
